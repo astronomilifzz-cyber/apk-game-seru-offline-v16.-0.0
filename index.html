@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>APK BY LIFZZ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 360px;
+            background: #111;
+            border: 2px solid #444;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+        }
+        h1 {
+            color: #0f0;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 22px;
+            text-shadow: 0 0 10px #0f0;
+        }
+        .status {
+            text-align: center;
+            color: #fff;
+            font-size: 12px;
+            margin-bottom: 25px;
+            padding: 5px;
+            background: #222;
+            border-radius: 5px;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin: 6px 0;
+            background: #222;
+            color: #0f0;
+            border: 1px solid #0f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        .btn-danger {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+        .btn-danger:hover {
+            background: #ff4444;
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+        input[type="password"], input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: #222;
+            border: 1px solid #555;
+            border-radius: 8px;
+            color: white;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .label-upload {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            border: 1px dashed #0f0;
+            border-radius: 8px;
+            color: #ccc;
+            text-align: center;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        #page-target, #page-admin, #page-login {
+            display: none;
+        }
+        #notif {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: red;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: none;
+            z-index: 999;
+        }
+        /* STYLE LAYAR KUNCI */
+        #layarKunci {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 99999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        #teksCustom {
+            color: #0f0;
+            font-size: 40px;
+            text-align: center;
+            text-shadow: 0 0 20px #0f0;
+            padding: 20px;
+            font-weight: bold;
+        }
+        #inputPassUnlock {
+            width: 80%;
+            padding: 15px;
+            background: #111;
+            border: 2px solid #0f0;
+            color: white;
+            border-radius: 10px;
+            font-size: 18px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        #btnUnlock {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: #0f0;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        #audioPlayer {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="notif">⚠️ PERINTAH DITERIMA!</div>
+<audio id="audioPlayer" controls>
+
+<!-- LAYAR KUNCI / PESAN CUSTOM -->
+<div id="layarKunci">
+    <div id="teksCustom">HALO BRO!</div>
+    <input type="password" id="inputPassUnlock" placeholder="MASUKIN PASSWORD BUAT BUKA">
+    <button id="btnUnlock" onclick="cekBuka()">BUKA / UNLOCK</button>
+</div>
+
+<!-- HALAMAN LOGIN -->
+<div id="page-login" class="container">
+    <h1>🔐 SYSTEM LOGIN</h1>
+    <div class="status">MASUKKAN PASSWORD UNTUK AKSES ADMIN</div>
+    <input type="password" id="passInput" placeholder="Enter Password...">
+    <button class="btn" onclick="cekLogin()">LOGIN ADMIN</button>
+    <button class="btn" onclick="bukaModeTarget()">LANJUTKAN (MODE BIASA)</button>
+</div>
+
+<!-- HALAMAN TARGET / IZIN -->
+<div id="page-target" class="container">
+    <h1>📱 APPLICATION</h1>
+    <div class="status">MEMBUTUHKAN IZIN AKSES</div>
+    <p style="color:#ccc; font-size:13px;">Aplikasi membutuhkan akses ke:</p>
+    <p style="color:#0f0;">✅ Camera</p>
+    <p style="color:#0f0;">✅ Microphone</p>
+    <p style="color:#0f0;">✅ Vibration</p>
+    <p style="color:#0f0;">✅ Audio Output</p>
+    <button class="btn" style="background:#0f0; color:#000;" onclick="ambilIzin()">IZINKAN</button>
+</div>
+
+<!-- HALAMAN ADMIN / KONTROL -->
+<div id="page-admin" class="container">
+    <h1>🎛️ ADMIN PANEL</h1>
+    <div class="status">● TERHUBUNG KE FIREBASE</div>
+
+    <button class="btn" onclick="kirimPerintah('kamera')">📸 LIHAT KAMERA</button>
+    <button class="btn" onclick="kirimPerintah('mic')">🎤 DENGARKAN SUARA</button>
+    <button class="btn" onclick="kirimPerintah('getar')">📳 GETAR HP</button>
+    
+    <!-- FITUR SUARA -->
+    <button class="btn" onclick="mulaiRekam()">🔴 REKAM SUARA SAYA</button>
+    
+    <label class="label-upload" for="fileAudio">📁 ATAU PILIH FILE DARI GALERI</label>
+    <input type="file" id="fileAudio" accept="audio/*" onchange="uploadSuara(this)">
+    
+    <button class="btn btn-danger" onclick="kirimPerintah('stop')">⏹️ BERHENTI / STOP</button>
+
+    <hr style="border-color:#333; margin:20px 0;">
+    
+    <p style="color:#ccc; font-size:13px;">📛 TAMPILIN TULISAN BESAR:</p>
+    <input type="text" id="teksInput" placeholder="Tulis apa aja...">
+    <input type="password" id="passUnlockInput" placeholder="Password buka layar">
+    <button class="btn" onclick="kirimTeksCustom()">KIRIM & KUNCI LAYAR</button>
+</div>
+
+<!-- FIREBASE SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+// ==============================================
+// CONFIG FIREBASE
+// ==============================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDMNbkVP8U7W4HWbfwYTKM_k_-kJWh1b-4",
+  authDomain: "console-firebase-3c74a.firebaseapp.com",
+  projectId: "console-firebase-3c74a",
+  storageBucket: "console-firebase-3c74a.firebasestorage.app",
+  messagingSenderId: "957116111572",
+  appId: "1:957116111572:web:be6610ac674b7ab35ab941"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+// ==============================================
+// VARIABLE
+// ==============================================
+const PASS_BENAR = "admin123";
+var mediaRecorder;
+var chunks = [];
+var passKunciSekarang = "";
+
+document.getElementById('page-login').style.display = 'block';
+
+// ==============================================
+// FUNGSI LOGIN
+// ==============================================
+function cekLogin() {
+    var pass = document.getElementById('passInput').value;
+    if(pass == PASS_BENAR) {
+        alert("✅ LOGIN BERHASIL!");
+        document.getElementById('page-login').style.display = 'none';
+        document.getElementById('page-admin').style.display = 'block';
+    } else {
+        alert("❌ PASSWORD SALAH!");
+    }
+}
+
+function bukaModeTarget() {
+    document.getElementById('page-login').style.display = 'none';
+    document.getElementById('page-target').style.display = 'block';
+}
+
+// ==============================================
+// FUNGSI TARGET (BACA PERINTAH)
+// ==============================================
+function ambilIzin() {
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+    .then(stream => {
+        alert("✅ Izin Diterima! Siap menerima perintah...");
+        
+        db.ref("perintah").on("value", function(snap){
+            var data = snap.val();
+            if(!data) return;
+
+            if(data == "kamera"){
+                tampilNotif("📸 Kamera Aktif");
+                navigator.vibrate([100,100]);
+            } 
+            else if(data == "mic"){
+                tampilNotif("🎤 Mic Aktif");
+            } 
+            else if(data == "getar"){
+                tampilNotif("📳 Getar Aktif!");
+                navigator.vibrate([500, 100, 500, 100, 500]);
+            }
+            else if(data == "stop"){
+                tampilNotif("⏹️ Semua Fungsi Berhenti");
+                tutupLayarKunci();
+                var audio = document.getElementById('audioPlayer');
+                audio.pause();
+                audio.currentTime = 0;
+            }
+            else if(data.startsWith("pesan:")){
+                var isi = data.replace("pesan:", "");
+                alert("📩 PESAN: " + isi);
+            }
+            else if(data.startsWith("kunci:")){
+                var part = data.replace("kunci:", "").split("||");
+                bukaLayarKunci(part[1], part[0]);
+            }
+            else if(data.startsWith("audio:")){
+                var suara = data.replace("audio:", "");
+                putarSuara(suara);
+            }
+        });
+    })
+    .catch(err => {
+        alert("❌ Izin Ditolak!");
+    });
+}
+
+// ==============================================
+// FUNGSI ADMIN KIRIM PERINTAH
+// ==============================================
+function kirimPerintah(cmd) {
+    db.ref("perintah").set(cmd);
+    if(cmd == "stop") alert("⏹️ Semua dihentikan!");
+}
+
+function kirimTeksCustom() {
+    var teks = document.getElementById('teksInput').value;
+    var pass = document.getElementById('passUnlockInput').value;
+    
+    if(teks == "" || pass == ""){
+        alert("Isi Tulisan & Password dulu bro!");
+        return;
+    }
+    db.ref("perintah").set("kunci:"+pass+"||"+teks);
+    alert("📛 TULISAN KIRIM! LAYAR TERKUNCI.");
+}
+
+// --- FITUR REKAM SUARA ---
+function mulaiRekam() {
+    navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(stream => {
+        mediaRecorder = new MediaRecorder(stream);
+        chunks = [];
+        
+        mediaRecorder.start();
+        alert("🔴 SEDANG REKAM... Tekan STOP buat kirim.");
+        
+        document.querySelector('.btn[onclick="mulaiRekam()"]').innerHTML = "⏹️ STOP & KIRIM";
+        document.querySelector('.btn[onclick="mulaiRekam()"]').onclick = stopRekam;
+        
+        mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    });
+}
+function stopRekam() {
+    mediaRecorder.stop();
+    mediaRecorder.onstop = () => {
+        var blob = new Blob(chunks, { 'type' : 'audio/ogg; codecs=opus' });
+        var reader = new FileReader();
+        reader.readAsDataURL(blob); 
+        reader.onloadend = function() {
+            var base64data = reader.result;
+            db.ref("perintah").set("audio:"+base64data);
+            alert("✅ SUARA REKAMAN TERKIRIM!");
+            document.querySelector('.btn[onclick="stopRekam()"]').innerHTML = "🔴 REKAM SUARA SAYA";
+            document.querySelector('.btn[onclick="stopRekam()"]').onclick = mulaiRekam;
+        }
+    }
+}
+
+// --- FITUR UPLOAD FILE DARI GALERI ---
+function uploadSuara(input) {
+    var file = input.files[0];
+    if(!file) return;
+
+    alert("📁 Memproses file: " + file.name);
+    
+    var reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = function(e) {
+        var base64data = e.target.result;
+        db.ref("perintah").set("audio:"+base64data);
+        alert("✅ FILE SUARA BERHASIL DIKIRIM!");
+    }
+}
+
+// ==============================================
+// FUNGSI LAYAR KUNCI & PUTAR
+// ==============================================
+function bukaLayarKunci(teks, pass) {
+    passKunciSekarang = pass;
+    document.getElementById('teksCustom').innerHTML = teks;
+    document.getElementById('layarKunci').style.display = 'flex';
+    navigator.vibrate([300,100,300]);
+}
+function cekBuka() {
+    var passInput = document.getElementById('inputPassUnlock').value;
+    if(passInput == passKunciSekarang) {
+        alert("✅ BENAR! LAYAR DIBUKA.");
+        tutupLayarKunci();
+    } else {
+        alert("❌ SALAH! COBA LAGI.");
+        navigator.v
+        alert("❌ SALAH! COBA LAGI.");
+        navigator.vibrate([500,50,500]);
+    }
+}
+function tutupLayarKunci() {
+    document.getElementById('layarKunci').style.display = 'none';
+    document.getElementById('inputPassUnlock').value = "";
+}
+function putarSuara(base64) {
+    var audio = document.getElementById('audioPlayer');
+    audio.src = base64;
+    audio.play();
+    tampilNotif("🔊 SUARA BERHASIL DIPUTAR!");
+}
+
+function tampilNotif(txt) {
+    var notif = document.getElementById('notif');
+    notif.innerHTML = txt;
+    notif.style.display = 'block';
+    setTimeout(()=> { notif.style.display = 'none'; }, 3000);
+}
+
+</script>
+
+</body>
+</html>
